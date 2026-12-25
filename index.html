@@ -321,6 +321,11 @@ button {
     color: white;
 }
 
+#combatRollButton {
+    background: #C62828;
+    color: white;
+}
+
 #luckIndicator {
     position: fixed;
     top: 20px;
@@ -580,6 +585,10 @@ button {
 
         <button id="initiativeButton">
             Initiative
+        </button>
+
+        <button id="combatRollButton">
+            Combat
         </button>
 
     </div>
@@ -1700,9 +1709,9 @@ function rollDie() {
             Math.floor(Math.random() * 10) + 1
         );
     }
-
     return Math.min(10, roll)
 }
+
 function createDieElement(value, difficulty) {
     const die = document.createElement("div");
 
@@ -1737,7 +1746,7 @@ die.innerHTML = `
     return die;
 }
 
-function rollDice() {
+function rollDice(combatMode = flase) {
 
     const count = parseInt(document.getElementById("diceCount").value);
     const difficultyInput =
@@ -1787,8 +1796,10 @@ const difficulty =
         totalDiceRolled++;
 
         if (roll === 1) {
-            successes--;
-            botches++;
+            if (!combatMode) {
+                successes--;
+                botches++;
+            }
         }
         else if (roll >= difficulty) {
             successes++;
@@ -1976,6 +1987,7 @@ successDisplay.animate(
         count,
         difficulty,
         successes,
+        combatMode,
         mainDice: [...mainDice],
         bonusRows: [...bonusRows],
         luckyRoll: forceTen,
@@ -2261,7 +2273,15 @@ localStorage.setItem(
 
 }
 
-rollButton.addEventListener("click", rollDice);
+rollButton.addEventListener("click", () => {
+    rollDice(false);
+});
+
+document
+    .getElementById("combatRollButton")
+    .addEventListener("click", () => {
+        rollDice(true);
+    });
 
 clearHistoryButton.addEventListener("click", () => {
 
